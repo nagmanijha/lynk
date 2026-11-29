@@ -1,0 +1,82 @@
+/* ---- Message Bubble ---- */
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 65%;
+  animation: fadeIn 0.25s ease;
+}
+.message.own {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.message.other {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.msg-sender {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 2px;
+  padding-left: 4px;
+}
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  word-break: break-word;
+  line-height: 1.45;
+  font-size: 0.9rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.message.own .msg-bubble {
+  background: var(--accent);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.message.other .msg-bubble {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-text {
+  flex: 1;
+}
+
+.msg-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.msg-time {
+  font-size: 0.65rem;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+/* Read receipt ticks */
+.msg-status {
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.msg-status.sent { opacity: 0.5; }
+.msg-status.delivered { opacity: 0.75; }
+.msg-status.read { color: #56d1ff; opacity: 1; }
+.message.other .msg-status { display: none; }
+
+/* Search highlight */
+.msg-highlight {
+  background: var(--warning);
+  color: #000;
+  border-radius: 2px;
+  padding: 0 2px;
+}

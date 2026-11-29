@@ -1,0 +1,18 @@
+/* ---- Chat Page Layout ---- */
+/* (Most layout is in App.css; this file covers Chat-page-specific overrides) */
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100% !important;
+    min-width: 100% !important;
+    height: auto;
+    max-height: 45vh;
+  }
+  .chat-window {
+    height: 55vh;
+  }
+}
