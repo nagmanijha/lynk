@@ -1,18 +1,154 @@
-/* ---- Chat Page Layout ---- */
-/* (Most layout is in App.css; this file covers Chat-page-specific overrides) */
+/* ============================================================
+   Lynk — Chat Page Layout & Stitch Design System Overrides
+   ============================================================ */
 
-/* Mobile responsiveness */
+.app-container {
+  position: relative;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-app, #0F1117);
+  color: var(--text-primary, #E6EAF2);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure sidebar and chat window sit cleanly on the L0 grid */
+.app-container > .sidebar {
+  width: 250px;
+  min-width: 250px;
+  height: 100%;
+  background-color: var(--bg-sidebar, #141720);
+  border-right: 1px solid var(--border, rgba(255, 255, 255, 0.07));
+  transition: transform 150ms ease, width 150ms ease, border-color 150ms ease;
+  z-index: 20;
+}
+
+.app-container > .chat-window {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background-color: var(--bg-chat, #181C27);
+  transition: background-color 150ms ease;
+}
+
+/* Accessible focus ring consistent across Chat page controls */
+.app-container :is(button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent, #5271F5);
+  outline-offset: 2px;
+}
+
+/* ---- Offline / Reconnecting Banner (Stitch L2 + Error Accent) ---- */
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 16px;
+  background-color: rgba(29, 34, 48, 0.92);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: var(--text-primary, #E6EAF2);
+  border-left: 3px solid var(--status-error, #EF4444);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  animation: chatBannerSlideDown 150ms ease-out;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.offline-banner .spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid rgba(239, 68, 68, 0.25);
+  border-top-color: var(--status-error, #EF4444);
+  border-radius: 9999px;
+  animation: chatSpinnerRotate 0.75s linear infinite;
+}
+
+/* ---- Mobile Backdrop (when drawer mode is active) ---- */
+.sidebar-backdrop,
+.sidebar-overlay {
+  display: none;
+}
+
+/* ---- Keyframes ---- */
+@keyframes chatBannerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chatSpinnerRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Mobile Responsiveness (<768px) ---- */
 @media (max-width: 768px) {
-  .app-container {
+  /* Stacked fallback when no mobile hamburger/drawer toggle is rendered */
+  .app-container:not(:has(.sidebar-hamburger, .sidebar-toggle, .mobile-menu-btn, .hamburger-btn)) {
     flex-direction: column;
   }
-  .sidebar {
-    width: 100% !important;
-    min-width: 100% !important;
+
+  .app-container:not(:has(.sidebar-hamburger, .sidebar-toggle, .mobile-menu-btn, .hamburger-btn)) > .sidebar {
+    width: 100%;
+    min-width: 100%;
     height: auto;
-    max-height: 45vh;
+    max-height: 42vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.07));
   }
-  .chat-window {
-    height: 55vh;
+
+  .app-container:not(:has(.sidebar-hamburger, .sidebar-toggle, .mobile-menu-btn, .hamburger-btn)) > .chat-window {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Drawer enhancement when a mobile hamburger toggle is present */
+  .app-container:has(.sidebar-hamburger, .sidebar-toggle, .mobile-menu-btn, .hamburger-btn) > .sidebar.open,
+  .app-container:has(.sidebar-hamburger, .sidebar-toggle, .mobile-menu-btn, .hamburger-btn) > .sidebar.mobile-open {
+    box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+
+  .sidebar-backdrop.visible,
+  .sidebar-overlay.active {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background-color: rgba(15, 17, 23, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (max-width: 480px) {
+  .offline-banner {
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    gap: 8px;
   }
 }

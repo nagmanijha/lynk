@@ -22,32 +22,99 @@ export default function Login() {
     }
   };
 
+  const selectMode = (nextIsRegister) => {
+    if (nextIsRegister === isRegister) return;
+    setIsRegister(nextIsRegister);
+    clearError();
+  };
+
   const toggleMode = () => {
-    setIsRegister(!isRegister);
+    setIsRegister((prev) => !prev);
     clearError();
   };
 
   return (
     <div className="login-page">
+      {/* Ambient glow blobs */}
+      <div className="login-ambient" aria-hidden="true">
+        <span className="login-blob login-blob--primary" />
+        <span className="login-blob login-blob--secondary" />
+      </div>
+
       <div className="login-card">
-        {/* Logo */}
-        <div className="login-logo">
-          <svg viewBox="0 0 48 48" width="48" height="48">
-            <defs>
-              <linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#4361ee" />
-                <stop offset="100%" stopColor="#e94560" />
-              </linearGradient>
-            </defs>
-            <rect width="48" height="48" rx="12" fill="#1a1a2e" />
-            <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
-              fontFamily="Arial,sans-serif" fontWeight="bold" fontSize="26" fill="url(#lg)">L</text>
-          </svg>
+        <div className="login-header">
+          {/* SVG Monogram (L path strokes) */}
+          <div className="login-logo">
+            <svg
+              className="login-monogram"
+              viewBox="0 0 48 48"
+              width="48"
+              height="48"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="lynk-monogram-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#5271F5" />
+                  <stop offset="100%" stopColor="#38BDF8" />
+                </linearGradient>
+              </defs>
+              <rect
+                x="1"
+                y="1"
+                width="46"
+                height="46"
+                rx="10"
+                fill="#141720"
+                stroke="rgba(255, 255, 255, 0.1)"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M17 13V33H32"
+                stroke="url(#lynk-monogram-grad)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M23 13V27H32"
+                stroke="rgba(230, 234, 242, 0.35)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
+          <h1 className="login-title">Lynk</h1>
+          <p className="login-subtitle">
+            {isRegister ? 'Create your workspace account' : 'Sign in to continue to your workspace'}
+          </p>
         </div>
-        <h1 className="login-title">Lynk</h1>
-        <p className="login-subtitle">
-          {isRegister ? 'Create your account' : 'Sign in to continue'}
-        </p>
+
+        {/* Segmented mode tabs */}
+        <div className="login-tabs" role="tablist" aria-label="Authentication mode">
+          <button
+            type="button"
+            role="tab"
+            id="tab-signin"
+            aria-selected={!isRegister}
+            className={`login-tab${!isRegister ? ' is-active' : ''}`}
+            onClick={() => selectMode(false)}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-register"
+            aria-selected={isRegister}
+            className={`login-tab${isRegister ? ' is-active' : ''}`}
+            onClick={() => selectMode(true)}
+          >
+            Register
+          </button>
+        </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-field">
@@ -62,6 +129,7 @@ export default function Login() {
               autoFocus
             />
           </div>
+
           <div className="login-field">
             <label htmlFor="password">Password</label>
             <input
@@ -74,11 +142,19 @@ export default function Login() {
             />
           </div>
 
-          {error && <p className="login-error">{error}</p>}
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
 
-          <button className="login-btn" type="submit" disabled={loading || !username.trim() || !password.trim()}>
+          <button
+            className="login-btn"
+            type="submit"
+            disabled={loading || !username.trim() || !password.trim()}
+          >
             {loading ? (
-              <span className="login-spinner" />
+              <span className="login-spinner" aria-hidden="true" />
             ) : isRegister ? (
               'Create Account'
             ) : (

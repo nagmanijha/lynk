@@ -20,6 +20,8 @@ export default function Chat() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState(null);
+  const [unreadCounts, setUnreadCounts] = useState({});
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const typingTimerRef = useRef(null);
   const isTypingRef = useRef(false);
@@ -68,6 +70,11 @@ export default function Chat() {
         if (msg.senderId !== myId) {
           emit('mark_read', { messageId: msg.id || msg._id, roomId });
         }
+      } else if (roomId && msg.senderId !== myId) {
+        setUnreadCounts((prev) => ({
+          ...prev,
+          [roomId]: (prev[roomId] || 0) + 1,
+        }));
       }
     };
 
@@ -75,6 +82,11 @@ export default function Chat() {
       if (!Array.isArray(queued) || queued.length === 0) return;
       const activeId = activeRoomRef.current?.id || activeRoomRef.current?._id;
       const forActive = queued.filter((m) => (m.roomId || m.room) === activeId);
+      const forInactive = queued.filter((m) => {
+        const rid = m.roomId || m.room;
+        return rid && rid !== activeId && m.senderId !== myId;
+      });
+
       if (forActive.length > 0) {
         setMessages((prev) => {
           const existingIds = new Set(prev.map((m) => m.id || m._id));
@@ -83,6 +95,17 @@ export default function Chat() {
         });
         forActive.forEach((m) => {
           emit('mark_read', { messageId: m.id || m._id, roomId: activeId });
+        });
+      }
+
+      if (forInactive.length > 0) {
+        setUnreadCounts((prev) => {
+          const next = { ...prev };
+          forInactive.forEach((m) => {
+            const rid = m.roomId || m.room;
+            next[rid] = (next[rid] || 0) + 1;
+          });
+          return next;
         });
       }
     };
@@ -138,6 +161,16 @@ export default function Chat() {
     };
   }, [socket, user, emit]);
 
+  /* ---- Close mobile sidebar on Escape ---- */
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [sidebarOpen]);
+
   /* ---- Room selection ---- */
   const handleSelectRoom = useCallback((room) => {
     const prevId = activeRoomRef.current?.id || activeRoomRef.current?._id;
@@ -148,6 +181,13 @@ export default function Chat() {
     setActiveRoom(room);
     setTypingUsers([]);
     setSearchTerm('');
+    setSidebarOpen(false);
+    setUnreadCounts((prev) => {
+      if (!prev[nextId]) return prev;
+      const next = { ...prev };
+      delete next[nextId];
+      return next;
+    });
     emit('join_room', { roomId: nextId });
   }, [emit]);
 
@@ -166,6 +206,12 @@ export default function Chat() {
   /* ---- Leave room ---- */
   const handleLeaveRoom = useCallback((roomId) => {
     emit('leave_room', { roomId });
+    setUnreadCounts((prev) => {
+      if (!prev[roomId]) return prev;
+      const next = { ...prev };
+      delete next[roomId];
+      return next;
+    });
     if ((activeRoom?.id || activeRoom?._id) === roomId) {
       setActiveRoom(null);
       setMessages([]);
@@ -220,14 +266,55 @@ export default function Chat() {
     }
   }, [activeRoom, socket, emit]);
 
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseSidebar = useCallback(() => {
+    setSidebarOpen(false);
+  }, []);
+
   return (
-    <div className="app-container">
+    <div className={`app-container${sidebarOpen ? ' sidebar-open' : ''}`}>
       {/* Offline banner */}
       {!connected && (
-        <div className="offline-banner">
-          <span className="spinner" />
-          Reconnecting...
+        <div className="offline-banner" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <span>Reconnecting...</span>
         </div>
+      )}
+
+      {/* Mobile sidebar toggle (<768px) */}
+      <button
+        type="button"
+        className="mobile-sidebar-toggle"
+        onClick={handleToggleSidebar}
+        aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+        aria-expanded={sidebarOpen}
+      >
+        {sidebarOpen ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        )}
+      </button>
+
+      {/* Mobile sidebar backdrop */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={handleCloseSidebar}
+          aria-hidden="true"
+        />
       )}
 
       <Sidebar
@@ -236,6 +323,9 @@ export default function Chat() {
         onSelectRoom={handleSelectRoom}
         onCreateRoom={() => setShowCreateModal(true)}
         onLeaveRoom={handleLeaveRoom}
+        unreadCounts={unreadCounts}
+        isOpen={sidebarOpen}
+        onClose={handleCloseSidebar}
       />
 
       <ChatWindow
@@ -245,6 +335,8 @@ export default function Chat() {
         onSendMessage={handleSendMessage}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        onToggleSidebar={handleToggleSidebar}
+        sidebarOpen={sidebarOpen}
       />
 
       {showCreateModal && (

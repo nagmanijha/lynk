@@ -1,105 +1,233 @@
-/* ==============================
-   Lynk — Global Styles & Theme
-   ============================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ============================================
+   Lynk — Stitch Design System Global Styles
+   ============================================ */
 
 :root {
-  /* ---- Colour palette ---- */
-  --bg-primary:    #0f0f1a;
-  --bg-secondary:  #1a1a2e;
-  --bg-tertiary:   #16213e;
-  --bg-hover:      #1f2b47;
-  --bg-input:      #232340;
+  /* ---- Core Surface & Background Palette ---- */
+  --bg-app: #0F1117;
+  --bg-sidebar: #141720;
+  --bg-chat: #181C27;
+  --bg-elevated: #1D2230;
+  --bg-hover: #242A3B;
+  --bg-input: #141720;
+  --bg-surface-container: #1e1f26;
 
-  --accent:        #4361ee;
-  --accent-hover:  #3651d4;
-  --accent-light:  rgba(67, 97, 238, 0.15);
-  --danger:        #e94560;
-  --danger-hover:  #d13350;
-  --success:       #2ecc71;
-  --warning:       #f1c40f;
+  /* ---- Brand & Semantic Accents ---- */
+  --accent: #5271F5;
+  --accent-hover: #6682FF;
+  --accent-read: #38BDF8;
+  --accent-light: rgba(82, 113, 245, 0.14);
+  --status-online: #22C55E;
+  --status-warning: #F59E0B;
+  --status-error: #EF4444;
 
-  --text-primary:  #e0e0e0;
-  --text-secondary:#8a8a9a;
-  --text-muted:    #555570;
-  --text-inverse:  #ffffff;
+  /* ---- Typography Colors ---- */
+  --text-primary: #E6EAF2;
+  --text-secondary: #929AAA;
+  --text-muted: #626B7D;
+  --text-inverse: #FFFFFF;
 
-  --border:        #2a2a40;
-  --shadow:        rgba(0, 0, 0, 0.35);
+  /* ---- Borders & Dividers ---- */
+  --border: rgba(255, 255, 255, 0.07);
+  --border-hover: rgba(255, 255, 255, 0.12);
+
+  /* ---- Elevation Layers ---- */
+  --elevation-0: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --elevation-1: none;
+  --elevation-2: 0 4px 16px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --elevation-3: 0 12px 32px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
 
   /* ---- Typography ---- */
-  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* ---- Sizing ---- */
-  --sidebar-width: 280px;
-  --header-height: 56px;
+  /* ---- Radii ---- */
+  --radius-chip: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* ---- Layout & Sizing ---- */
+  --sidebar-width: 250px;
+  --header-height: 56px;
 
   /* ---- Transitions ---- */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s ease;
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-normal: 250ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Legacy Token Aliases (compatibility) ---- */
+  --bg-primary: var(--bg-app);
+  --bg-secondary: var(--bg-sidebar);
+  --bg-tertiary: var(--bg-chat);
+  --danger: var(--status-error);
+  --danger-hover: #DC2626;
+  --success: var(--status-online);
+  --warning: var(--status-warning);
+  --shadow: rgba(0, 0, 0, 0.4);
 }
 
-/* ---- Reset ---- */
-*, *::before, *::after {
+/* ---- Global Resets ---- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body, #root {
+html {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #282a30 transparent;
+}
+
+html,
+body,
+#root {
   height: 100%;
   width: 100%;
 }
 
 body {
   font-family: var(--font-sans);
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  font-size: 14px;
   line-height: 1.5;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
+/* ---- Typography Defaults ---- */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+}
+
+/* ---- Interactive Elements ---- */
 a {
   color: var(--accent);
   text-decoration: none;
+  transition: color var(--transition-fast);
 }
+
 a:hover {
+  color: var(--accent-hover);
   text-decoration: underline;
 }
 
 button {
   font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
   cursor: pointer;
   border: none;
   outline: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-input, textarea {
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+input,
+textarea,
+select {
   font-family: inherit;
+  font-size: inherit;
+  color: var(--text-primary);
   outline: none;
   border: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-/* Scrollbar */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgba(82, 113, 245, 0.32);
+  color: var(--text-primary);
+}
+
+/* ---- Custom Scrollbars ---- */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--text-muted);
+  background: #282a30;
   border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-secondary);
+  transition: background-color var(--transition-fast);
 }
 
-/* Utility */
+::-webkit-scrollbar-thumb:hover {
+  background: #383b44;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---- Utility Classes ---- */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -107,28 +235,99 @@ input, textarea {
   margin: -1px;
   padding: 0;
   overflow: hidden;
-  clip: rect(0,0,0,0);
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
   border: 0;
 }
 
-/* Keyframes */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Shared Keyframes ---- */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
+
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
+
+@keyframes messageSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
+
+@keyframes typingBounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
 @keyframes slideInRight {
-  from { opacity: 0; transform: translateX(100%); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
+
 @keyframes slideOutRight {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(100%); }
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
